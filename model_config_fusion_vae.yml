@@ -1,0 +1,93 @@
+data:
+  train:
+    peptide_features: ./dataset/processed/IEPAPI_IM_train_peptide_features_esm2.pt
+    hla_features: ./dataset/processed/IEPAPI_IM_train_hla_features_esm2.pt
+    combination: ./dataset/processed/IEPAPI_IM_train_combination_esm2.csv
+  valid:
+    peptide_features: ./dataset/processed/conv_valid_peptide_features_esm2.pt
+    hla_features: ./dataset/processed/conv_valid_hla_features_esm2.pt
+    combination: ./dataset/processed/conv_valid_combination_esm2.csv
+  test:
+    peptide_features: ./dataset/processed/conv_test_peptide_features_esm2.pt
+    hla_features: ./dataset/processed/conv_test_hla_features_esm2.pt
+    combination: ./dataset/processed/conv_test_combination_esm2.csv
+
+#  train:
+#    peptide_features: ./dataset/processed/IEPAPI_IM_train_peptide_features_esm2.pt
+#    hla_features: ./dataset/processed/IEPAPI_IM_train_hla_features_esm2.pt
+#    combination: ./dataset/processed/IEPAPI_IM_train_combination_esm2.csv
+#  valid:
+#    peptide_features: ./dataset/processed/conv_valid_peptide_features_esm2.pt
+#    hla_features: ./dataset/processed/conv_valid_hla_features_esm2.pt
+#    combination: ./dataset/processed/conv_valid_combination_esm2.csv
+#  test:
+#    peptide_features: ./dataset/processed/GBM_test_peptide_features_esm2.pt
+#    hla_features: ./dataset/processed/GBM_test_hla_features_esm2.pt
+#    combination: ./dataset/processed/GBM_test_combination_esm2.csv
+
+#  train:
+#    peptide_features: ./dataset/processed/IM_train_peptide_features_esm2_ratio5.pt
+#    hla_features: ./dataset/processed/IM_train_hla_features_esm2_ratio5.pt
+#    combination: ./dataset/processed/IM_train_combination_esm2_ratio5.csv
+##    peptide_features: ./dataset/processed/ImmuneApp_train_peptide_features_esm2.pt
+##    hla_features: ./dataset/processed/ImmuneApp_train_hla_features_esm2.pt
+##    combination: ./dataset/processed/ImmuneApp_train_combination_esm2.csv
+#  valid:
+#    peptide_features: ./dataset/processed/IM_valid_peptide_features_esm2.pt
+#    hla_features: ./dataset/processed/IM_valid_hla_features_esm2.pt
+#    combination: ./dataset/processed/IM_valid_combination_esm2.csv
+#  test:
+#    peptide_features: ./dataset/processed/IM_test_peptide_features_esm2.pt
+#    hla_features: ./dataset/processed/IM_test_hla_features_esm2.pt
+#    combination: ./dataset/processed/IM_test_combination_esm2.csv
+
+model:
+  # 序列长度参数
+  max_hla_len: 34
+  max_pep_len: 25
+  
+  # 特征维度参数
+  esm_dim: 1280
+  onehot_dim: 21
+  fusion_dim: 256
+  num_filters: 64
+  
+  # VAE潜在空间参数
+  latent_dim: 64
+  peptide_latent_dim: 64
+  hla_latent_dim: 32
+  
+  # 其他模型参数
+  device: cuda
+  dropout: 0.2
+
+training:
+
+  # 基础训练参数
+  batch_size: 64
+  epochs: 100 #
+  lr: 0.0001
+  weight_decay: 0.0001
+  patience: 20
+  
+  # VAE损失权重参数
+  lamda: -3
+  pred_weight: 1.0
+  pep_recon_weight: 3.0
+  hla_recon_weight: 0.5
+  kld_weight: 0.2
+  
+  # Beta退火策略
+  beta_annealing: linear  # linear, cosine, cyclical, constant
+
+  # 迁移学习相关参数
+  transfer_learning: False #
+  pretrained_model_path: "./saves/BindingPred/2025-12-31_10_50_fusion_vae_batch128_num_filters64_lr0.0001_lamda-3_full/checkpoint_epoch_40.pt"
+  transfer_epochs: 100
+  freeze_backbone: False
+  progressive_unfreezing: False
+
+logging:
+  continue_training: False
+  visualize_peptide: False #true
+  visualize_motif: False
